@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "CoupleRoom": {
+      "title": "CoupleRoom",
+      "description": "Shared pairing room linking two partner devices via a pairing code.",
+      "type": "object",
+      "properties": {
+        "pairCode": {
+          "type": "string",
+          "maxLength": 32,
+          "minLength": 4,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "partnerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "p1Name": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "p2Name": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "pairCode",
+        "ownerUid",
+        "partnerUid",
+        "p1Name",
+        "p2Name",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedSecretChallenge": {
+      "title": "SharedSecretChallenge",
+      "description": "Secret challenge sent between paired devices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "fromPartnerIndex": { "type": "integer" },
+        "toPartnerIndex": { "type": "integer" },
+        "teaserMessage": { "type": "string", "maxLength": 300 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "intensity": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "later", "dismissed"] },
+        "presetId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "authorUid",
+        "fromPartnerIndex",
+        "toPartnerIndex",
+        "teaserMessage",
+        "title",
+        "description",
+        "intensity",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedCoupon": {
+      "title": "SharedCoupon",
+      "description": "Couple coupon shared and redeemed across paired devices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "presetId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "intensity": { "type": "integer" },
+        "fromPartnerIndex": { "type": "integer" },
+        "toPartnerIndex": { "type": "integer" },
+        "status": { "type": "string", "enum": ["available", "redeemed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "authorUid",
+        "title",
+        "description",
+        "intensity",
+        "fromPartnerIndex",
+        "toPartnerIndex",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedHistoryItem": {
+      "title": "SharedHistoryItem",
+      "description": "Completed challenge entry synchronized between both phones.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "challengeId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "maxLength": 64 },
+        "intensity": { "type": "integer" },
+        "activePartner": { "type": "string", "maxLength": 64 },
+        "targetPartner": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["completed", "skipped", "later"] },
+        "completedAtIso": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "authorUid",
+        "challengeId",
+        "title",
+        "description",
+        "category",
+        "intensity",
+        "activePartner",
+        "targetPartner",
+        "status",
+        "completedAtIso",
+        "createdAt"
+      ]
+    },
+    "SharedFantasyVotes": {
+      "title": "SharedFantasyVotes",
+      "description": "Fantasy Match votes for partner p1 or p2 inside a paired couple room.",
+      "type": "object",
+      "properties": {
+        "partnerKey": { "type": "string", "enum": ["p1", "p2"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "votes": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partnerKey", "updatedBy", "votes", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/couples/{pairCode}": {
+      "schema": { "$ref": "#/entities/CoupleRoom" },
+      "description": "Couple pairing room document keyed by pairing code."
+    },
+    "/couples/{pairCode}/secretChallenges/{secretId}": {
+      "schema": { "$ref": "#/entities/SharedSecretChallenge" },
+      "description": "Secret daytime challenges synced between both phones."
+    },
+    "/couples/{pairCode}/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/SharedCoupon" },
+      "description": "Couple coupons synced between both phones."
+    },
+    "/couples/{pairCode}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/SharedHistoryItem" },
+      "description": "Completed challenge history synced between both phones."
+    },
+    "/couples/{pairCode}/fantasyVotes/{partnerKey}": {
+      "schema": { "$ref": "#/entities/SharedFantasyVotes" },
+      "description": "Partner fantasy match votes (p1 or p2) synced between phones."
+    }
+  }
+}
